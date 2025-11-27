@@ -1,0 +1,82 @@
+version: "3.9"
+services:
+  reverse_proxy:
+    build:
+      context: ./reverse_proxy
+    container_name: reverse_proxy
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - production_app
+      - crm_app  
+      - logismart
+    ports:
+       - "80:80"
+    networks:
+      - platform_net
+  crm_app:
+    build: 
+      context: ./crm_app  # ✅ Assure-toi que ton Dockerfile est bien ici
+    container_name: crm_app
+    ports:
+      - "5056:5056"  # Le port exposé par app.py
+    environment:
+      DB_USER: admin
+      DB_PASS: admin123
+      DB_HOST: postgres_db
+      DB_NAME: main_db  
+    depends_on:
+      -  postgres_db
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN  
+    networks:
+      - platform_net
+
+    
+  production_app:
+    build:
+      context: ./production_app  # chemin vers Dockerfile et code Flask
+    container_name: production_app
+    ports:
+      - "5040:5040"
+    cap_add:
+      - NET_ADMIN
+  
+    depends_on:
+      - postgres_db
+    networks:
+      - platform_net
+
+  postgres_db:
+    image: postgres:16
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: main_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - platform_net
+    cap_add:
+      - NET_ADMIN  
+  logismart:
+    build:
+        context: ./logismart # chemin vers le dossier contenant Dockerfile et code
+    container_name: logismart
+    ports:
+     - "5050:5050"   # API Flask
+  
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - postgres_db
+   
+    networks:
+      - platform_net
+volumes:
+  postgres_data:
+networks:
+  platform_net:
+    driver: bridge

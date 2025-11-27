@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Liste des Machines</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .machine-card {
+      border-radius: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      cursor: pointer;
+    }
+    .machine-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+    .status-running { color: green; font-weight: 700; }
+    .status-down { color: red; font-weight: 700; }
+    .status-stopped { color: orange; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="container py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+      <h1 class="text-center flex-grow-1 mb-3 mb-md-0">🛠️ Liste des Machines</h1>
+      <a href="{{ url_for('index_bp.add_machine') }}" class="btn btn-success ms-3">➕ Ajouter</a>
+    </div>
+
+    <!-- Barre de recherche -->
+    <form class="mb-4" method="GET" action="{{ url_for('index_bp.machines_list') }}" role="search">
+      <div class="row g-2">
+        <div class="col-md-5">
+          <input
+            type="search"
+            name="name"
+            class="form-control"
+            placeholder="🔍 Rechercher par nom"
+            value="{{ request.args.get('name', '') }}"
+            aria-label="Rechercher une machine par nom"
+            autofocus
+          />
+        </div>
+        <div class="col-md-4">
+          <select name="status" class="form-select" aria-label="Filtrer par statut">
+            <option value="">-- Filtrer par statut --</option>
+            <option value="En marche" {% if request.args.get('status') == 'En marche' %}selected{% endif %}>En marche</option>
+            <option value="En panne" {% if request.args.get('status') == 'En panne' %}selected{% endif %}>En panne</option>
+            <option value="Arrêtée" {% if request.args.get('status') == 'Arrêtée' %}selected{% endif %}>Arrêtée</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="flash-message">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} text-center" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Liste des machines -->
+    <section class="row" aria-live="polite" aria-relevant="all">
+      {% if machines %}
+        {% for machine in machines %}
+          <article class="col-md-4 mb-4">
+            <div class="card machine-card h-100" role="region" aria-label="Machine {{ machine.name }}">
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">🖥️ {{ machine.name }}</h5>
+                <p class="card-text mb-3">
+                  <strong>ID :</strong> {{ machine.id }}<br />
+                  <strong>Statut :</strong>
+                  {% if machine.status == 'En marche' %}
+                    <span class="status-running">{{ machine.status }}</span>
+                  {% elif machine.status == 'Arrêtée' %}
+                    <span class="status-stopped">{{ machine.status }}</span>
+                  {% else %}
+                    <span class="status-down">{{ machine.status }}</span>
+                  {% endif %}
+                </p>
+               <div class="mt-auto d-flex justify-content-between">
+  
+  <a href="{{ url_for('index_bp.edit_machine', machine_id=machine.id) }}" class="btn btn-outline-info btn-sm">✏️ Modifier</a>
+  <form action="{{ url_for('index_bp.delete_machine', machine_id=machine.id) }}" method="post" style="display:inline;">
+    <button
+      type="submit"
+      class="btn btn-outline-danger btn-sm"
+      onclick="return confirm('Voulez-vous vraiment supprimer cette machine ?');"
+    >
+      🗑️ Supprimer
+    </button>
+  </form>
+</div>
+
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-warning text-center" role="alert">
+          Aucune machine trouvée.
+        </div>
+      {% endif %}
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

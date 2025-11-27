@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ajouter une Machine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 480px;
+      margin: 60px auto;
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+    }
+    h1 {
+      margin-bottom: 30px;
+      font-weight: 600;
+      color: #333;
+      text-align: center;
+      word-break: break-word;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button, a.btn {
+      font-weight: 600;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    button:hover, a.btn:hover, button:focus, a.btn:focus {
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <h1>➕ Ajouter une Machine</h1>
+
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="flash-message">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} text-center" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" novalidate>
+      <div class="mb-3">
+        <label for="name" class="form-label">Nom de la machine</label>
+        <input
+          type="text"
+          class="form-control"
+          id="name"
+          name="name"
+          placeholder="Entrez le nom de la machine"
+          required
+          autofocus
+          aria-describedby="nameHelp"
+          autocomplete="off"
+        />
+        <div id="nameHelp" class="form-text">Le nom doit être unique et descriptif.</div>
+      </div>
+      <div class="mb-3">
+        <label for="status" class="form-label">Statut</label>
+        <select id="status" name="status" class="form-select" required aria-required="true">
+          <option value="" disabled selected>Choisissez un statut</option>
+          <option value="En marche">En marche</option>
+          <option value="Arrêtée">Arrêtée</option>
+          <option value="En panne">En panne</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary flex-grow-1" aria-label="Ajouter une machine">Ajouter</button>
+        <a href="{{ url_for('index_bp.machines_list') }}" class="btn btn-outline-secondary flex-grow-1" aria-label="Retour à la liste des machines">Retour</a>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

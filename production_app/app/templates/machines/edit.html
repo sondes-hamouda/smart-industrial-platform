@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modifier Machine</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            background: #fff;
+            padding: 2rem 3rem;
+            margin: 40px 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+        .flash-message {
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            color: white;
+            font-weight: 600;
+        }
+        .flash-success {
+            background-color: #28a745; /* vert */
+        }
+        .flash-danger {
+            background-color: #dc3545; /* rouge */
+        }
+        form label {
+            display: block;
+            margin-top: 1.2rem;
+            color: #555;
+            font-weight: 600;
+        }
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            margin-top: 0.3rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus,
+        select:focus {
+            border-color: #007BFF;
+            outline: none;
+            box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
+        }
+        button {
+            margin-top: 2rem;
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007BFF;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover,
+        button:focus {
+            background-color: #0056b3;
+            outline: none;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #007BFF;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: text-decoration 0.3s ease;
+        }
+        .back-link:hover,
+        .back-link:focus {
+            text-decoration: underline;
+            outline: none;
+        }
+        small#nameHelp {
+            display: block;
+            margin-top: 0.2rem;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <main class="container" role="main" aria-live="polite" aria-atomic="true">
+
+        <!-- Messages Flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" role="alert" tabindex="0">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h1>Modifier la machine « {{ machine.name }} »</h1>
+
+        <form 
+            action="{{ url_for('index_bp.edit_machine', machine_id=machine.id) }}" 
+            method="post" 
+            novalidate
+            aria-describedby="formInstructions"
+        >
+            <div id="formInstructions" class="sr-only">
+                Formulaire pour modifier le nom et le statut de la machine.
+            </div>
+
+            <!-- Nom -->
+            <label for="name">Nom :</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                value="{{ machine.name }}" 
+                required 
+                aria-describedby="nameHelp" 
+                autofocus
+                autocomplete="off"
+                maxlength="100"
+                pattern=".{1,100}"
+                title="Le nom doit contenir entre 1 et 100 caractères."
+            />
+            <small id="nameHelp">Le nom doit être descriptif et unique.</small>
+
+            <!-- Statut -->
+            <label for="status">Statut :</label>
+            <select 
+                id="status" 
+                name="status" 
+                required 
+                aria-required="true"
+            >
+                <option value="" disabled {% if not machine.status %}selected{% endif %}>Choisissez un statut</option>
+                <option value="En marche" {% if machine.status == 'En marche' %}selected{% endif %}>En marche</option>
+                <option value="Arrêtée" {% if machine.status == 'Arrêtée' %}selected{% endif %}>Arrêtée</option>
+                <option value="En panne" {% if machine.status == 'En panne' %}selected{% endif %}>En panne</option>
+            </select>
+
+            <!-- Bouton -->
+            <button type="submit" aria-label="Modifier la machine">Modifier</button>
+        </form>
+
+        <!-- Lien retour -->
+        <a href="{{ url_for('index_bp.machines_list') }}" class="back-link" aria-label="Retour à la liste des machines">
+            &larr; Retour à la liste
+        </a>
+    </main>
+</body>
+</html>

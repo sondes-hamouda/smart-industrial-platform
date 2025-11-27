@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>✏️ Modifier un Ordre</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+  <main class="container py-4" style="max-width: 600px;">
+    <h1 class="mb-4">✏️ Modifier l'Ordre #{{ order.id }}</h1>
+
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" novalidate>
+      <!-- Nom du produit -->
+      <div class="mb-3">
+        <label for="product_name" class="form-label">Nom du produit</label>
+        <input
+          type="text"
+          id="product_name"
+          name="product_name"
+          class="form-control"
+          required
+          autofocus
+          value="{{ order.product_name }}"
+          aria-describedby="productHelp"
+        />
+        <div id="productHelp" class="form-text">Entrez le nom du produit.</div>
+      </div>
+
+      <!-- Quantité -->
+      <div class="mb-3">
+        <label for="quantity" class="form-label">Quantité</label>
+        <input
+          type="number"
+          id="quantity"
+          name="quantity"
+          class="form-control"
+          min="1"
+          required
+          value="{{ order.quantity }}"
+          aria-describedby="quantityHelp"
+        />
+        <div id="quantityHelp" class="form-text">Entrez une quantité valide (minimum 1).</div>
+      </div>
+
+      <!-- Machine -->
+      <div class="mb-3">
+        <label for="machine_id" class="form-label">Machine</label>
+        <select id="machine_id" name="machine_id" class="form-select" required aria-describedby="machineHelp">
+          <option value="" disabled {% if not order.machine_id %}selected{% endif %}>Choisissez une machine</option>
+          {% for machine in machines %}
+            <option value="{{ machine.id }}" {% if machine.id|string == order.machine_id|string %}selected{% endif %}>
+              {{ machine.name }} (ID: {{ machine.id }})
+            </option>
+          {% endfor %}
+        </select>
+        <div id="machineHelp" class="form-text">Sélectionnez la machine associée.</div>
+      </div>
+
+      <!-- Statut -->
+      <div class="mb-4">
+        <label for="status" class="form-label">Statut</label>
+        <select id="status" name="status" class="form-select" required>
+          <option value="En attente" {% if order.status == "En attente" %}selected{% endif %}>En attente</option>
+          <option value="En cours" {% if order.status == "En cours" %}selected{% endif %}>En cours</option>
+          <option value="Terminé" {% if order.status == "Terminé" %}selected{% endif %}>Terminé</option>
+          <option value="Annulé" {% if order.status == "Annulé" %}selected{% endif %}>Annulé</option>
+        </select>
+      </div>
+
+      <!-- Boutons -->
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary flex-grow-1">Modifier</button>
+        <a href="{{ url_for('index_bp.orders_list') }}" class="btn btn-secondary flex-grow-1">← Retour</a>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

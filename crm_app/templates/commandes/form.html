@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ titre or "Commande" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(to right, #f8f9fa, #e9ecef);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .card {
+      border-radius: 1rem;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    }
+    .form-label i {
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="col-md-8">
+      <div class="card p-4 bg-white">
+
+        <h2 class="text-center text-primary mb-4">{{ titre or "Commande" }}</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" novalidate>
+          <div class="mb-3">
+            <label for="produit" class="form-label"><i class="bi bi-box-seam"></i> Produit</label>
+            <input id="produit" type="text" name="produit" 
+                   value="{{ commande.produit if commande else '' }}" 
+                   class="form-control" placeholder="Nom du produit" required aria-required="true" />
+          </div>
+
+          <div class="mb-3">
+            <label for="quantite" class="form-label"><i class="bi bi-sort-numeric-up"></i> Quantité</label>
+            <input id="quantite" type="number" name="quantite" min="1" step="1"
+                   value="{{ commande.quantite if commande else 1 }}" 
+                   class="form-control" required aria-required="true" />
+          </div>
+
+          <div class="mb-3">
+            <label for="date" class="form-label"><i class="bi bi-calendar-event"></i> Date</label>
+            <input id="date" type="date" name="date" 
+                   value="{{ commande.date[:10] if commande and commande.date else '' }}" 
+                   class="form-control" required aria-required="true" />
+          </div>
+
+          <div class="mb-3">
+            <label for="statut" class="form-label"><i class="bi bi-flag"></i> Statut</label>
+            <select id="statut" name="statut" class="form-select" required aria-required="true">
+              <option value="en_cours" {% if commande and commande.statut == 'en_cours' %}selected{% endif %}>🕒 En cours</option>
+              <option value="livree" {% if commande and commande.statut == 'livree' %}selected{% endif %}>✅ Livrée</option>
+              <option value="annulee" {% if commande and commande.statut == 'annulee' %}selected{% endif %}>❌ Annulée</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="client_id" class="form-label"><i class="bi bi-person-badge"></i> ID Client</label>
+            <input id="client_id" type="number" name="client_id" min="1" step="1"
+                   value="{{ commande.client_id if commande else '' }}" 
+                   class="form-control" required aria-required="true" />
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-success" aria-label="Enregistrer la commande">
+              <i class="bi bi-save"></i> Enregistrer
+            </button>
+            <a href="{{ url_for('commandes_bp.list_commandes_html') }}" 
+               class="btn btn-outline-secondary" role="button" aria-label="Retour à la liste des commandes">
+              <i class="bi bi-arrow-left"></i> Retour
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
